@@ -145,7 +145,7 @@ The Home Manager modules are exported as `homeModules`, not `homeManagerModules`
 
 | Attribute                      | Version                     | Description                                                  |
 | ------------------------------ | --------------------------- | ------------------------------------------------------------ |
-| `agentbox`                     | `0.1.0-unstable-2026-11-23` | Zero-image Podman AI sandboxes for isolated agent sessions.  |
+| `agentbox`                     | `0.1.0-unstable-2026-12-20` | Zero-image Podman AI sandboxes for isolated agent sessions.  |
 | `axdot`                        | `0.3.4`                     | Utility for managing dotfiles.                               |
 | `axon`                         | `0.1.4`                     | Command-line tool for interacting with Kubernetes.           |
 | `caracal`                      | `0.3.11`                    | File downloader written in Rust.                             |
