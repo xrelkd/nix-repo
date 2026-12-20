@@ -9,16 +9,16 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "agentbox";
-  version = "0.1.0-unstable-2026-11-23";
+  version = "0.1.0-unstable-2026-12-20";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
     repo = pname;
-    rev = "8b974644b664e35d45c9ad129c3e7c59d83e1abf";
-    hash = "sha256-dlmHlP6JkocS6XXwzQWD9ddC1zJ6zLxD6qc0+ANO4es=";
+    rev = "48363ced5dd591bf659a62aa6f1309f9f5e0eb76";
+    hash = "sha256-mlVjwu/hDDn76WzG9j5q5T5ndzVTsFxUh8+zRt6t4kE=";
   };
 
-  cargoHash = "sha256-H+ZxZewhH3lpCdIBLV57W/xWh7W43Kbs7ylYQr/xPkE=";
+  cargoHash = "sha256-veEXajo4a0VkIz22tE+gQZFlEm1or+qtIwv706sJIDY=";
 
   nativeBuildInputs = [
     installShellFiles
