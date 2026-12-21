@@ -4,29 +4,31 @@
   fetchFromGitHub,
   rustPlatform,
   makeBinaryWrapper,
+  installShellFiles,
   pkg-config,
   protobuf,
-  installShellFiles,
+  dbus,
   libGL,
-  libxkbcommon,
-  wayland,
   libx11,
+  libxcb,
   libxcursor,
   libxi,
+  libxkbcommon,
   libxrandr,
-  libxcb,
-  dbus,
-  darwin,
+  wayland,
+  writableTmpDirAsHomeHook,
 }:
 
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "clipcat";
   version = "0.29.0";
 
+  __structuredAttrs = true;
+
   src = fetchFromGitHub {
     owner = "xrelkd";
-    repo = pname;
-    rev = "v${version}";
+    repo = "clipcat";
+    tag = "v${finalAttrs.version}";
     hash = "sha256-UMBo1v2HVnSF1+E0O5/Oym45/gmd+0Ng9GpsEMq8mi8=";
   };
 
@@ -39,51 +41,56 @@ rustPlatform.buildRustPackage rec {
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     makeBinaryWrapper
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    # fix following error on darwin:
+    # objc/notify.h:1:9: fatal error: could not build module 'Cocoa'
+    writableTmpDirAsHomeHook
   ];
 
-  buildInputs =
-    lib.optionals stdenv.hostPlatform.isLinux [
-      dbus
-      libGL
-      libxkbcommon
-      wayland
-      libx11
-      libxcursor
-      libxi
-      libxrandr
-      libxcb
-    ]
-    ++ lib.optionals stdenv.hostPlatform.isDarwin [
-      darwin.apple_sdk.frameworks.Cocoa
-      darwin.apple_sdk.frameworks.Security
-      darwin.apple_sdk.frameworks.SystemConfiguration
-    ];
-
-  checkFlags = [
-    # Some test cases interact with X11, skip them
-    "--skip=test_x11_clipboard"
-    "--skip=test_x11_primary"
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
+    dbus
+    libGL
+    libx11
+    libxcb
+    libxcursor
+    libxi
+    libxkbcommon
+    libxrandr
+    wayland
   ];
 
-  postInstall = ''
-    for cmd in clipcatd clipcatctl clipcat-menu clipcat-notify clipcat-gui; do
-      installShellCompletion --cmd $cmd \
-        --bash <($out/bin/$cmd completions bash) \
-        --fish <($out/bin/$cmd completions fish) \
-        --zsh  <($out/bin/$cmd completions zsh)
-    done
+  postInstall =
+    lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) ''
+      for cmd in clipcatd clipcatctl clipcat-menu clipcat-notify clipcat-gui; do
+        installShellCompletion --cmd $cmd \
+          --bash <($out/bin/$cmd completions bash) \
+          --fish <($out/bin/$cmd completions fish) \
+          --zsh  <($out/bin/$cmd completions zsh)
+      done
+    ''
+    + lib.optionalString stdenv.hostPlatform.isLinux ''
+      if [ -f assets/desktop/clipcat-gui.desktop ]; then
+        install -Dm644 assets/desktop/clipcat-gui.desktop \
+          $out/share/applications/clipcat-gui.desktop
+        substituteInPlace $out/share/applications/clipcat-gui.desktop \
+          --replace-fail "Exec=clipcat-gui" "Exec=$out/bin/clipcat-gui"
+      fi
 
-    install -Dm644 assets/desktop/clipcat-gui.desktop \
-      $out/share/applications/clipcat-gui.desktop
+      for size in 16 22 24 32 48 64 128 256 512; do
+        icon="assets/icons/hicolor/''${size}x''${size}/apps/clipcat.png"
+        if [ -f "$icon" ]; then
+          install -Dm644 "$icon" \
+            "$out/share/icons/hicolor/''${size}x''${size}/apps/clipcat.png"
+        fi
+      done
 
-    for size in 16 22 24 32 48 64 128 256 512; do
-      install -Dm644 "assets/icons/hicolor/''${size}x''${size}/apps/clipcat.png" \
-        "$out/share/icons/hicolor/''${size}x''${size}/apps/clipcat.png"
-    done
-
-    install -Dm644 assets/icons/hicolor/scalable/apps/clipcat-tray.svg \
-      $out/share/icons/hicolor/scalable/apps/clipcat-tray.svg
-  '';
+      tray_icon="assets/icons/hicolor/scalable/apps/clipcat-tray.svg"
+      if [ -f "$tray_icon" ]; then
+        install -Dm644 "$tray_icon" \
+          "$out/share/icons/hicolor/scalable/apps/clipcat-tray.svg"
+      fi
+    '';
 
   postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
     for program in clipcatd clipcat-notify; do
@@ -91,26 +98,27 @@ rustPlatform.buildRustPackage rec {
         --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ wayland ]}"
     done
 
-    wrapProgram $out/bin/clipcat-gui \
+    wrapProgram "$out/bin/clipcat-gui" \
       --prefix LD_LIBRARY_PATH : "${
         lib.makeLibraryPath [
           libGL
-          libxkbcommon
-          wayland
           libx11
+          libxcb
           libxcursor
           libxi
+          libxkbcommon
           libxrandr
+          wayland
         ]
       }"
   '';
 
-  meta = with lib; {
+  meta = {
     description = "Clipboard Manager written in Rust Programming Language";
     homepage = "https://github.com/xrelkd/clipcat";
-    license = licenses.gpl3Only;
-    platforms = platforms.linux ++ platforms.darwin;
-    maintainers = with maintainers; [ xrelkd ];
+    license = lib.licenses.gpl3Only;
+    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+    maintainers = with lib.maintainers; [ xrelkd ];
     mainProgram = "clipcatd";
   };
-}
+})
