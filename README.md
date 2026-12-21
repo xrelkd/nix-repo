@@ -143,31 +143,31 @@ The Home Manager modules are exported as `homeModules`, not `homeManagerModules`
 
 ### Repository-defined Packages
 
-| Attribute                      | Version                     | Description                                                  |
-| ------------------------------ | --------------------------- | ------------------------------------------------------------ |
-| `agentbox`                     | `0.1.0-unstable-2026-12-20` | Zero-image Podman AI sandboxes for isolated agent sessions.  |
-| `axdot`                        | `0.3.4`                     | Utility for managing dotfiles.                               |
-| `axon`                         | `0.1.4`                     | Command-line tool for interacting with Kubernetes.           |
-| `caracal`                      | `0.3.11`                    | File downloader written in Rust.                             |
-| `catix`                        | `0.1.9`                     | Nix binary cache proxy service.                              |
-| `choose-gui`                   | `1.3.1`                     | Fuzzy matcher for macOS using stdin/stdout and a native GUI. |
-| `clipcat`                      | `0.27.0`                    | Clipboard manager written in Rust.                           |
-| `cns11643-fonts`               | `103.1+20181001`            | Chinese Standard Interchange Code TrueType fonts.            |
-| `cwtex-q-fonts`                | `0.41`                      | TrueType font from cwTeX.                                    |
-| `fcitx5-themes-material-color` | —                           | Fcitx5 Material Color theme.                                 |
-| `fcitx5-themes-nord`           | —                           | Fcitx5 Nord theme.                                           |
-| `fcitx5-themes-thep0y`         | —                           | Fcitx5 themes from `thep0y/fcitx5-themes`.                   |
-| `firefox-hidpi`                | `2026-08-05`                | Firefox wrapper that sets `GDK_DPI_SCALE=1.04`.              |
-| `im-select`                    | `unstable-2024-04-21`       | Switches input method from the terminal.                     |
-| `ionicons`                     | `6.0.1`                     | Font from the Ionic mobile framework.                        |
-| `lxgw-neoxihei-code`           | `1.304`                     | Programming font combining LXGW NeoXiHei and M+ monospace.   |
-| `ocelot`                       | `0.5.5`                     | Process supervisor and init system written in Rust.          |
-| `tunelo`                       | `0.1.13`                    | Proxy server supporting SOCKS4a, SOCKS5, and HTTP tunnel.    |
-| `tunka`                        | `0.4.7`                     | Tunnel manager.                                              |
-| `valo`                         | `0.3.6`                     | Controls backlights and other hardware lights on GNU/Linux.  |
-| `wallpapers-fedora-28-zen`     | —                           | Fedora 28 Zen wallpaper.                                     |
-| `wqy-microhei`                 | `0.2.0-beta-3`              | Mainly Chinese Unicode font.                                 |
-| `xenon`                        | `0.9.1`                     | Tool from `xrelkd/xenon`.                                    |
+| Attribute                      |  Description                                                  |
+| ------------------------------ |  ------------------------------------------------------------ |
+| `agentbox`                     |  Zero-image Podman AI sandboxes for isolated agent sessions.  |
+| `axdot`                        |  Utility for managing dotfiles.                               |
+| `axon`                         |  Command-line tool for interacting with Kubernetes.           |
+| `caracal`                      |  File downloader written in Rust.                             |
+| `catix`                        |  Nix binary cache proxy service.                              |
+| `choose-gui`                   |  Fuzzy matcher for macOS using stdin/stdout and a native GUI. |
+| `clipcat`                      |  Clipboard manager written in Rust.                           |
+| `cns11643-fonts`               |  Chinese Standard Interchange Code TrueType fonts.            |
+| `cwtex-q-fonts`                |  TrueType font from cwTeX.                                    |
+| `fcitx5-themes-material-color` |  Fcitx5 Material Color theme.                                 |
+| `fcitx5-themes-nord`           |  Fcitx5 Nord theme.                                           |
+| `fcitx5-themes-thep0y`         |  Fcitx5 themes from `thep0y/fcitx5-themes`.                   |
+| `firefox-hidpi`                |  Firefox wrapper that sets `GDK_DPI_SCALE=1.04`.              |
+| `im-select`                    |  Switches input method from the terminal.                     |
+| `ionicons`                     |  Font from the Ionic mobile framework.                        |
+| `lxgw-neoxihei-code`           |  Programming font combining LXGW NeoXiHei and M+ monospace.   |
+| `ocelot`                       |  Process supervisor and init system written in Rust.          |
+| `tunelo`                       |  Proxy server supporting SOCKS4a, SOCKS5, and HTTP tunnel.    |
+| `tunka`                        |  Tunnel manager.                                              |
+| `valo`                         |  Controls backlights and other hardware lights on GNU/Linux.  |
+| `wallpapers-fedora-28-zen`     |  Fedora 28 Zen wallpaper.                                     |
+| `wqy-microhei`                 |  Mainly Chinese Unicode font.                                 |
+| `xenon`                        |  Tool from `xrelkd/xenon`.                                    |
 
 Per-package licenses are declared in each expression in `pkgs/`. The MIT license in [LICENSE](LICENSE) applies to this repository, not to upstream package sources.
 
