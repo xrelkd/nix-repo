@@ -86,6 +86,11 @@ rustPlatform.buildRustPackage rec {
   '';
 
   postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
+    for program in clipcatd clipcat-notify; do
+      wrapProgram "$out/bin/$program" \
+        --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ wayland ]}"
+    done
+
     wrapProgram $out/bin/clipcat-gui \
       --prefix LD_LIBRARY_PATH : "${
         lib.makeLibraryPath [
