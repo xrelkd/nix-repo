@@ -7,14 +7,14 @@
   darwin,
 }:
 
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "tunka";
   version = "0.4.7";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
-    repo = pname;
-    rev = "v${version}";
+    repo = finalAttrs.pname;
+    rev = "v${finalAttrs.version}";
     hash = "sha256-lb5CiWBniFRt41nrV0IkzelqU6IgxxtTPxvsLIXsYc4=";
   };
 
@@ -45,4 +45,4 @@ rustPlatform.buildRustPackage rec {
     platforms = platforms.all;
     mainProgram = "tunka";
   };
-}
+})

@@ -7,14 +7,14 @@
   darwin,
 }:
 
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "catix";
   version = "0.1.9";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
     repo = "catix";
-    rev = "v${version}";
+    rev = "v${finalAttrs.version}";
     hash = "sha256-ck9btrdlXLmsG6rNO2ja3wh0AKrO/UFcJtuXDbjl/VQ=";
   };
 
@@ -46,4 +46,4 @@ rustPlatform.buildRustPackage rec {
     maintainers = with maintainers; [ xrelkd ];
     mainProgram = "catix";
   };
-}
+})

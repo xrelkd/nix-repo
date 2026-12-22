@@ -4,12 +4,12 @@
   fetchurl,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "choose-gui";
   version = "1.3.1";
 
   src = fetchurl {
-    url = "https://github.com/chipsenkbeil/choose/releases/download/${version}/choose";
+    url = "https://github.com/chipsenkbeil/choose/releases/download/${finalAttrs.version}/choose";
     hash = "sha256-HQ77LiosHWo5gwcmq3Qz2mTMIsou7Rnv1meAkMu54yU=";
   };
 
@@ -18,7 +18,7 @@ stdenv.mkDerivation rec {
 
   installPhase = ''
     mkdir -p $out/bin
-    cp ${src} $out/bin/choose
+    cp ${finalAttrs.src} $out/bin/choose
     chmod +x $out/bin/choose
   '';
 
@@ -29,4 +29,4 @@ stdenv.mkDerivation rec {
     platforms = platforms.darwin;
     mainProgram = "choose";
   };
-}
+})

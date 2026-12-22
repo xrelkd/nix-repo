@@ -4,14 +4,14 @@
   fetchFromGitHub,
 }:
 
-stdenvNoCC.mkDerivation rec {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "cwtex-q-fonts";
   version = "0.41";
 
   src = fetchFromGitHub {
     owner = "l10n-tw";
     repo = "cwtex-q-fonts-TTFs";
-    rev = version;
+    rev = finalAttrs.version;
     hash = "sha256-88fz7pH8IWWTXCrfzFDajiyisWYDl22QjlUq0kqM+5s=";
   };
 
@@ -38,4 +38,4 @@ stdenvNoCC.mkDerivation rec {
     ];
     platforms = platforms.all;
   };
-}
+})

@@ -7,14 +7,14 @@
   darwin,
 }:
 
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "xenon";
   version = "0.9.1";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
-    repo = pname;
-    rev = "v${version}";
+    repo = finalAttrs.pname;
+    rev = "v${finalAttrs.version}";
     hash = "sha256-UrP8EChqEiela59cEWz3wnxJKlDhQ4qkWPIgU8vK42Q=";
   };
 
@@ -48,4 +48,4 @@ rustPlatform.buildRustPackage rec {
     platforms = platforms.all;
     mainProgram = "xenon";
   };
-}
+})

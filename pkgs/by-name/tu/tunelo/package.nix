@@ -7,14 +7,14 @@
   darwin,
 }:
 
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "tunelo";
   version = "0.1.13";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
-    repo = pname;
-    rev = "v${version}";
+    repo = finalAttrs.pname;
+    rev = "v${finalAttrs.version}";
     hash = "sha256-OCriuDv83IglvYI1wyX2UJeY59OHETdCFweb6mNoHR0=";
   };
 
@@ -41,4 +41,4 @@ rustPlatform.buildRustPackage rec {
     maintainers = with maintainers; [ xrelkd ];
     mainProgram = "tunelo";
   };
-}
+})
