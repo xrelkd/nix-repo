@@ -11,9 +11,6 @@ with pkgs;
     scripts = [ mpvScripts.vr-reversal ];
   };
 
-  librime = librime.override { stdenv = clangStdenv; };
-  fcitx5-rime = fcitx5-rime.override { stdenv = clangStdenv; };
-
   ### slock configurations
   slock = slock.override {
     stdenv = clangStdenv;
