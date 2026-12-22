@@ -21,7 +21,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "clipcat";
-  version = "0.29.0";
+  version = "0.29.1";
 
   __structuredAttrs = true;
 
@@ -29,10 +29,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "xrelkd";
     repo = "clipcat";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-UMBo1v2HVnSF1+E0O5/Oym45/gmd+0Ng9GpsEMq8mi8=";
+    hash = "sha256-SrxN93XDs7CfI6hh0BWyXn0QAqR8IXXGJVqzxe0RX9I=";
   };
 
-  cargoHash = "sha256-+KX/rROHtV9+CrG8yuInrlOlhe+aiIZRkOrEN8yf2fg=";
+  cargoHash = "sha256-JkxnfmnYb96z6EWdpbC+6t6ZGGPP8EgjyAda/KqmRt8=";
 
   nativeBuildInputs = [
     pkg-config
