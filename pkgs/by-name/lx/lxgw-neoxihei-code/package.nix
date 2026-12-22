@@ -4,12 +4,12 @@
   stdenvNoCC,
 }:
 
-stdenvNoCC.mkDerivation rec {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-neoxihei-code";
   version = "1.304";
 
   src = fetchurl {
-    url = "https://github.com/lxgw/NeoXiHei-Code/releases/download/v${version}/NeoXiHeiCode-Regular.ttf";
+    url = "https://github.com/lxgw/NeoXiHei-Code/releases/download/v${finalAttrs.version}/NeoXiHeiCode-Regular.ttf";
     hash = "sha256-zp7UFoPonjB75qPi0CQ0VNq5m4ULWfVo6+GxADUx6tE=";
   };
 
@@ -32,4 +32,4 @@ stdenvNoCC.mkDerivation rec {
     license = lib.licenses.ipa;
     platforms = lib.platforms.all;
   };
-}
+})

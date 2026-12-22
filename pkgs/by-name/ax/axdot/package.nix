@@ -7,14 +7,14 @@
   darwin,
 }:
 
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "axdot";
   version = "0.3.4";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
-    repo = pname;
-    rev = "v${version}";
+    repo = finalAttrs.pname;
+    rev = "v${finalAttrs.version}";
     hash = "sha256-tFbQkxzJ4bzZsEyVfJ1rsP+rP3X/DBxdY6t07riCoa8=";
   };
 
@@ -43,4 +43,4 @@ rustPlatform.buildRustPackage rec {
     platforms = platforms.all;
     mainProgram = "axdot";
   };
-}
+})

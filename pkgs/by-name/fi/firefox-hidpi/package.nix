@@ -5,7 +5,7 @@
   firefox,
 }:
 
-stdenvNoCC.mkDerivation {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "firefox-hidpi";
   version = firefox.version;
 
@@ -32,4 +32,4 @@ stdenvNoCC.mkDerivation {
     platforms = platforms.linux;
     mainProgram = "firefox";
   };
-}
+})

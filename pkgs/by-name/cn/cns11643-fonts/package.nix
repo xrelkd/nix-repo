@@ -4,12 +4,12 @@
   fetchurl,
 }:
 
-stdenvNoCC.mkDerivation rec {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "cns11643-fonts";
   version = "103.1+20181001";
 
   src = fetchurl {
-    url = "mirror://ubuntu/pool/multiverse/f/fonts-cns11643/fonts-cns11643_${version}.orig.tar.xz";
+    url = "mirror://ubuntu/pool/multiverse/f/fonts-cns11643/fonts-cns11643_${finalAttrs.version}.orig.tar.xz";
     hash = "sha256-7Rauz+ndU5h/tE1l3tc6+sH+s0WrwtAoKxrexQLMW08=";
   };
 
@@ -26,4 +26,4 @@ stdenvNoCC.mkDerivation rec {
     license = licenses.ofl;
     platforms = platforms.all;
   };
-}
+})

@@ -7,13 +7,13 @@
   darwin,
 }:
 
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "agentbox";
   version = "0.1.0-unstable-2026-12-20";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
-    repo = pname;
+    repo = finalAttrs.pname;
     rev = "47ef4aab5b30241204b1ee366a7a51559b5cb982";
     hash = "sha256-75LKc+DfqlNEwQ4yaACWf/gHX1NB1I8N71imyU75fTk=";
   };
@@ -46,4 +46,4 @@ rustPlatform.buildRustPackage rec {
     platforms = platforms.linux ++ platforms.darwin;
     mainProgram = "agentbox";
   };
-}
+})

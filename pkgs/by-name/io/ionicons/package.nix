@@ -4,17 +4,14 @@
   stdenvNoCC,
 }:
 
-let
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "ionicons";
   version = "6.0.1";
-in
-stdenvNoCC.mkDerivation {
-  inherit pname version;
 
   src = fetchFromGitHub {
     owner = "ionic-team";
-    repo = pname;
-    rev = "v${version}";
+    repo = "ionicons";
+    rev = "v${finalAttrs.version}";
     hash = "sha256-UooZ+rnq7mxCzYQby2y7cOe/Clk8ir5ETOH3N2cPg8s=";
   };
 
@@ -32,4 +29,4 @@ stdenvNoCC.mkDerivation {
     license = licenses.mit;
     platforms = platforms.all;
   };
-}
+})

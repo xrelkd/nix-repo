@@ -8,14 +8,14 @@
   darwin,
 }:
 
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "caracal";
   version = "0.3.11";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
-    repo = pname;
-    rev = "v${version}";
+    repo = finalAttrs.pname;
+    rev = "v${finalAttrs.version}";
     hash = "sha256-LEzsMPI0Xn6EaP4PRwhYUC6pfdbCqvBL2RKdyo9VMYA=";
   };
 
@@ -50,4 +50,4 @@ rustPlatform.buildRustPackage rec {
     maintainers = with maintainers; [ xrelkd ];
     mainProgram = "caracal";
   };
-}
+})

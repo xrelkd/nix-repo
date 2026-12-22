@@ -4,7 +4,7 @@
   fetchurl,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "im-select";
   version = "unstable-2023-04-19";
 
@@ -27,7 +27,7 @@ stdenv.mkDerivation rec {
 
   installPhase = ''
     mkdir -p $out/bin
-    cp ${src} $out/bin/im-select
+    cp ${finalAttrs.src} $out/bin/im-select
     chmod +x $out/bin/im-select
   '';
 
@@ -38,4 +38,4 @@ stdenv.mkDerivation rec {
     platforms = platforms.darwin;
     mainProgram = "im-select";
   };
-}
+})
