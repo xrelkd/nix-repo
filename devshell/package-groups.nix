@@ -1,8 +1,6 @@
 {
   override = [
     "mpv"
-    "librime"
-    "fcitx5-rime"
     "slock"
   ];
 
