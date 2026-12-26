@@ -33,7 +33,7 @@ A Nix flake that provides an overlay with custom packages, overrides for selecte
 
 - A single package set consumed both as flake packages and as an overlay.
 - Custom packages for command-line tools, desktop applications, fonts, themes, and wallpapers.
-- Overrides for `mpv`, `librime`, `fcitx5-rime`, and `slock`.
+- Overrides for `mpv` and `slock`.
 - NixOS modules for the customized `slock` and `valo`, including setuid security wrappers.
 - Home Manager modules for `aria2`, `clipcat`, and `wired-notify` user services.
 - Four build apps that build the package set in groups, plus a dev shell with formatting and linting tools.
@@ -116,7 +116,7 @@ Replace `clipcat`, `catix`, or `tunelo` with any attribute from [Packages](#pack
 
 | Output                              | Value                                                                                                                       |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `packages.<system>.<attr>`          | All 27 attributes listed in [Packages](#packages).                                                                          |
+| `packages.<system>.<attr>`          | All 25 attributes listed in [Packages](#packages).                                                                          |
 | `apps.<system>.<name>`              | `build-override-derivations`, `build-data-derivations`, `build-application-derivations`, `build-all-derivations`.           |
 | `overlays.default`                  | Adds the package set to nixpkgs.                                                                                            |
 | `nixosModules.slock`                | Installs the customized `slock` and its setuid wrapper.                                                                     |
@@ -124,7 +124,7 @@ Replace `clipcat`, `catix`, or `tunelo` with any attribute from [Packages](#pack
 | `homeModules.services.aria2`        | Headless `aria2` user service.                                                                                              |
 | `homeModules.services.clipcat`      | `clipcatd` user service.                                                                                                    |
 | `homeModules.services.wired-notify` | D-Bus notification daemon user service.                                                                                     |
-| `devShells.<system>.default`        | Development shell with builders, `jq`, `nix-update`, `nixfmt`, `prettier`, `shfmt`, `treefmt`, `taplo`, and `nixpkgs-lint`. |
+| `devShells.<system>.default`        | Development shell with builders, `biome`, `jq`, `nix-update`, `nixfmt`, `nixpkgs-lint`, `prettier`, `rumdl`, `shellcheck`, `shfmt`, `taplo`, and `treefmt`. |
 | `checks.<system>.check-format`      | Verifies formatting with `treefmt`.                                                                                         |
 | `formatter.<system>`                | `pkgs.treefmt`, configured by `treefmt.toml`.                                                                               |
 
@@ -134,12 +134,10 @@ The Home Manager modules are exported as `homeModules`, not `homeManagerModules`
 
 ### nixpkgs Overrides
 
-| Attribute     | Customization                                                                |
-| ------------- | ---------------------------------------------------------------------------- |
-| `mpv`         | Adds the `mpvScripts.vr-reversal` script.                                    |
-| `librime`     | Built with `clangStdenv`.                                                    |
-| `fcitx5-rime` | Built with `clangStdenv`.                                                    |
-| `slock`       | Built with `clangStdenv` and `program-configs/slock/config.def.h` as `conf`. |
+| Attribute | Customization                                                                |
+| --------- | ---------------------------------------------------------------------------- |
+| `mpv`     | Adds the `mpvScripts.vr-reversal` script.                                    |
+| `slock`   | Built with `clangStdenv` and `program-configs/slock/config.def.h` as `conf`. |
 
 ### Repository-defined Packages
 
@@ -184,10 +182,10 @@ $ nix run .#build-all-derivations
 
 | App                             | Package group                                                                                                                                                                                 |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `build-override-derivations`    | `mpv`, `librime`, `fcitx5-rime`, `slock`                                                                                                                                                      |
+| `build-override-derivations`    | `mpv`, `slock`                                                                                                                                                                                |
 | `build-data-derivations`        | `wallpapers-fedora-28-zen`, `fcitx5-themes-material-color`, `fcitx5-themes-nord`, `fcitx5-themes-thep0y`, `cns11643-fonts`, `cwtex-q-fonts`, `ionicons`, `lxgw-neoxihei-code`, `wqy-microhei` |
 | `build-application-derivations` | `agentbox`, `axon`, `caracal`, `catix`, `clipcat`, `ocelot`, `tunelo`, `tunka`, `valo`, `xenon`, `firefox-hidpi`                                                                              |
-| `build-all-derivations`         | All three groups above (24 packages)                                                                                                                                                          |
+| `build-all-derivations`         | All three groups above (22 packages)                                                                                                                                                          |
 
 `axdot`, `choose-gui`, and `im-select` are available as flake packages but are not part of any build group.
 
@@ -274,13 +272,13 @@ nix build .#checks.$(nix eval --raw --impure --expr builtins.currentSystem).chec
 nix run .#build-all-derivations
 ```
 
-`treefmt.toml` configures `nixfmt` for Nix, `prettier` for Markdown/web files, `taplo` for TOML, and `shellcheck` plus `shfmt` for shell scripts.
+`treefmt.toml` configures `nixfmt` for Nix, `biome` for JavaScript modules, `prettier` for YAML, `taplo` for TOML, `rumdl` for Markdown, and `shellcheck` plus `shfmt` for shell scripts.
 
 ## Continuous Integration
 
 - `.github/workflows/nix.yaml` builds the override, application, and data package groups with Cachix.
 - `.github/workflows/lints.yaml` runs the format check and commitlint.
-- `.github/workflows/update-lock.yaml` periodically proposes `flake.lock` updates.
+- `.github/workflows/flake-lock.yaml` periodically proposes `flake.lock` updates.
 - `.github/dependabot.yaml` updates GitHub Actions dependencies.
 
 ## Contributing
