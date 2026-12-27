@@ -77,7 +77,10 @@
 
           devShells.default = import ./devshell {
             inherit pkgs;
-            builderPackages = devshell.builderPackages ++ [ updatePackages ];
+            builderPackages = devshell.builderPackages ++ [
+              updatePackages
+              checkWatchlist
+            ];
           };
 
           formatter = pkgs.treefmt;
