@@ -21,7 +21,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "clipcat";
-  version = "0.32.0-47296f5";
+  version = "0.32.0-unstable-47296f5";
 
   __structuredAttrs = true;
 
