@@ -6,13 +6,13 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "cwtex-q-fonts";
-  version = "0.41";
+  version = "0.42";
 
   src = fetchFromGitHub {
     owner = "l10n-tw";
     repo = "cwtex-q-fonts-TTFs";
-    rev = finalAttrs.version;
-    hash = "sha256-88fz7pH8IWWTXCrfzFDajiyisWYDl22QjlUq0kqM+5s=";
+    rev = "v${finalAttrs.version}";
+    hash = "sha256-eyC1up/Si6gNLb4JKb2w0ytlWYo26nUS4erPnatuE7I=";
   };
 
   installPhase = ''
