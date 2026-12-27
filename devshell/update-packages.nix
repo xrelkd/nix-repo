@@ -19,7 +19,7 @@ pkgs.writeShellApplication {
           cat <<'EOF'
     Usage: update-nix-packages [--build] [--all] [<attr> ...]
 
-    Update packages listed in devshell/package-groups.nix using nix-update.
+    Update packages listed in devshell/auto-update-packages.nix using nix-update.
     Each updated package gets its own conventional commit:
       feat(<attr>): update <old> -> <new>
 
@@ -30,9 +30,8 @@ pkgs.writeShellApplication {
 
     Notes:
       - --format is always enabled.
-      - Only attrs listed in devshell/package-groups.nix are accepted.
+      - Only attrs listed in devshell/auto-update-packages.nix are accepted.
       - Packages with an unstable version are skipped.
-      - mpv and slock are skipped in --all mode (manual override packages).
     EOF
         }
 
@@ -80,14 +79,14 @@ pkgs.writeShellApplication {
         fi
         cd "$root"
 
-        groups_file="$root/devshell/package-groups.nix"
-        if [ ! -f "$groups_file" ]; then
-          echo "error: missing $groups_file" >&2
+        allowlist_file="$root/devshell/auto-update-packages.nix"
+        if [ ! -f "$allowlist_file" ]; then
+          echo "error: missing $allowlist_file" >&2
           exit 1
         fi
 
-        allowlist_json=$(nix eval --json -f "$groups_file")
-        mapfile -t allowlist < <(jq -r '.override[], .data[], .application[]' <<<"$allowlist_json")
+        allowlist_json=$(nix eval --json -f "$allowlist_file")
+        mapfile -t allowlist < <(jq -r '.[]' <<<"$allowlist_json")
 
         is_allowed() {
           local needle="$1"
@@ -104,7 +103,7 @@ pkgs.writeShellApplication {
         if [ "''${#requested[@]}" -gt 0 ]; then
           for attr in "''${requested[@]}"; do
             if ! is_allowed "$attr"; then
-              echo "error: '$attr' is not allowed (must be listed in devshell/package-groups.nix)" >&2
+              echo "error: '$attr' is not allowed (must be listed in devshell/auto-update-packages.nix)" >&2
               echo "Allowed packages:" >&2
               printf '  - %s\n' "''${allowlist[@]}" >&2
               exit 2
@@ -134,26 +133,8 @@ pkgs.writeShellApplication {
         declare -a updated=()
         declare -a skipped=()
 
-        should_skip_for_all() {
-          local attr="$1"
-          case "$attr" in
-            mpv|slock)
-              return 0
-              ;;
-            *)
-              return 1
-              ;;
-          esac
-        }
-
         for attr in "''${targets[@]}"; do
           echo "==> $attr"
-
-          if [ "$all" -eq 1 ] && [ "''${#requested[@]}" -eq 0 ] && should_skip_for_all "$attr"; then
-            echo "    skip: manual override package (update manually)"
-            skipped+=("$attr (manual override)")
-            continue
-          fi
 
           old_version=""
           if old_version=$(nix eval --raw ".#packages.''${system}.''${attr}.version" 2>/dev/null); then
