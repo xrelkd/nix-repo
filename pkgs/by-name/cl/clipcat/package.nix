@@ -21,18 +21,18 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "clipcat";
-  version = "0.32.0-unstable-2026-12-26";
+  version = "0.32.0-47296f5";
 
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "xrelkd";
     repo = "clipcat";
-    rev = "5a761d43df22183fda5646f3d35a1f97fbc88f79";
-    hash = "sha256-FuQL3j0j33fGIlFqlPejI/NFEeKW6XMcmKTkpq1ufuY=";
+    rev = "47296f539e397c999c71317612819d87f8828502";
+    hash = "sha256-8Egk5cGIfZT8sPDhMBZNLhuIuH8SgcSZF6RbvtmGfEg=";
   };
 
-  cargoHash = "sha256-h54rOnhaZ8hCwdaGXySqLwCJi0OcFpd7lIc2nVrX+kY=";
+  cargoHash = "sha256-/+C9IvQKK7chbpI/JdKd6xQmA8YCWyYER2OGWPtBfSs=";
 
   nativeBuildInputs = [
     pkg-config
