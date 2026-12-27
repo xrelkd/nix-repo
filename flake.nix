@@ -10,6 +10,14 @@
       url = "github:nix-community/nixpkgs-lint";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+      };
+    };
   };
 
   outputs =
@@ -18,6 +26,7 @@
       nixpkgs,
       flake-parts,
       nixpkgs-lint,
+      ...
     }:
     flake-parts.lib.mkFlake { inherit inputs; } {
 
@@ -37,7 +46,8 @@
         }:
         let
           devshell = import ./devshell/builders.nix { inherit lib pkgs; };
-          updatePackages = pkgs.callPackage ./devshell/update-packages.nix { };
+          updatePackages = pkgs.callPackage ./devshell/update-packages { };
+          checkWatchlist = pkgs.callPackage ./devshell/check-watchlist { };
         in
         {
           _module.args.pkgs = import nixpkgs {
@@ -72,6 +82,10 @@
             update-nix-packages = {
               type = "app";
               program = lib.getExe updatePackages;
+            };
+            check-watchlist = {
+              type = "app";
+              program = lib.getExe checkWatchlist;
             };
           };
 
