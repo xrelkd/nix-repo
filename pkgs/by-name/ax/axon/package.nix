@@ -9,16 +9,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "axon";
-  version = "0.1.3";
+  version = "0.1.4";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
     repo = finalAttrs.pname;
     rev = "v${finalAttrs.version}";
-    hash = "sha256-tsp19Q2aqpylDeSo0BdzgrpPtPaQa4vNlwbB8Suslig=";
+    hash = "sha256-UVNXDn4gIqMJAq5qiiI6lTpUBgROJZRZRAeC/VPZsOw=";
   };
 
-  cargoHash = "sha256-ck9btrdlXLmsG6rNO2ja3wh0AKrO/UFcJtuXDbjl/VQ=";
+  cargoHash = "sha256-vdvvjEJHDqMPIAZVo6E6nviEC1rZCOd6Yz6ypsqqcS8=";
 
   buildInputs = lib.optionals stdenv.hostPlatform.isDarwin [
     darwin.apple_sdk.frameworks.Cocoa
