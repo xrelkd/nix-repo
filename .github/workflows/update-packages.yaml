@@ -1,0 +1,110 @@
+name: Update Nix Packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Packages to update (space/comma separated). Leave empty for all."
+        required: false
+        default: ""
+        type: string
+      build:
+        description: "Build packages during update"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-packages:
+    name: Update packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - uses: cachix/cachix-action@v18
+        with:
+          name: "${{ secrets.CACHIX_NAME }}"
+          authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Update packages
+        env:
+          PACKAGES_INPUT: ${{ inputs.packages }}
+          BUILD_INPUT: ${{ inputs.build }}
+        run: |
+          set -euo pipefail
+
+          declare -a args=()
+          if [ "$BUILD_INPUT" = "true" ]; then
+            args+=(--build)
+          fi
+
+          if [ -n "${PACKAGES_INPUT// }" ]; then
+            # shellcheck disable=SC2206
+            requested=(${PACKAGES_INPUT//,/ })
+            args+=("${requested[@]}")
+          else
+            args+=(--all)
+          fi
+
+          nix run .#update-nix-packages -- "${args[@]}"
+
+      - name: Create or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_INPUT: ${{ inputs.build }}
+        run: |
+          set -euo pipefail
+
+          commits_ahead=$(git rev-list --count origin/main..HEAD)
+          if [ "$commits_ahead" -eq 0 ]; then
+            echo "No package updates to propose."
+            exit 0
+          fi
+
+          git push --force-with-lease origin HEAD:update/packages
+
+          if [ "$commits_ahead" -eq 1 ]; then
+            pr_title=$(git log -1 --pretty=%s)
+          else
+            pr_title="feat: update nix packages"
+          fi
+
+          body_file=$(mktemp)
+          {
+            echo "Automated package updates via \`update-nix-packages\`."
+            echo
+            echo "- Build: \`$BUILD_INPUT\`"
+            echo "- Commits: \`$commits_ahead\`"
+            echo
+            echo "### Commits"
+            git log --reverse --pretty='- `%s`' origin/main..HEAD
+          } > "$body_file"
+
+          if gh pr view update/packages --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh pr edit update/packages \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$pr_title" \
+              --body-file "$body_file"
+          else
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head update/packages \
+              --title "$pr_title" \
+              --body-file "$body_file"
+          fi
