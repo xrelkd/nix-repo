@@ -63,5 +63,4 @@ jobs:
         shell: bash
         env:
           MODE: ${{ inputs.mode || 'build-missing' }}
-          NIX_CONFIG: "allow-unfree = true"
         run: nix run .#check-watchlist -- --mode "$MODE" --file watchlist/package-list.nix
