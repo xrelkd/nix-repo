@@ -6,13 +6,13 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "ionicons";
-  version = "6.0.1";
+  version = "8.1.1";
 
   src = fetchFromGitHub {
     owner = "ionic-team";
     repo = "ionicons";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-UooZ+rnq7mxCzYQby2y7cOe/Clk8ir5ETOH3N2cPg8s=";
+    hash = "sha256-EiEhup4MUNXh/uEJ0CRNiKM4hOwObjp8iek6KNRDdzk=";
   };
 
   dontBuild = true;
