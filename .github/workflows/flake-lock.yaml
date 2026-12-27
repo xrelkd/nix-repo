@@ -24,7 +24,7 @@ jobs:
         uses: DeterminateSystems/update-flake-lock@v29
         with:
           base: main
-          branch: chore/nix-flake-lock
+          branch: update/flake-lock
           pr-title: "build(nix): update `flake.lock`"
           commit-msg: "build(nix): update `flake.lock`"
           pr-body: |
