@@ -37,6 +37,7 @@
         }:
         let
           devshell = import ./devshell/builders.nix { inherit lib pkgs; };
+          updatePackages = pkgs.callPackage ./devshell/update-packages.nix { };
         in
         {
           _module.args.pkgs = import nixpkgs {
@@ -68,11 +69,15 @@
               type = "app";
               program = lib.getExe devshell.builders.all;
             };
+            update-nix-packages = {
+              type = "app";
+              program = lib.getExe updatePackages;
+            };
           };
 
           devShells.default = import ./devshell {
             inherit pkgs;
-            inherit (devshell) builderPackages;
+            builderPackages = devshell.builderPackages ++ [ updatePackages ];
           };
 
           formatter = pkgs.treefmt;

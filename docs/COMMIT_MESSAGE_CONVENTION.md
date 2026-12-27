@@ -46,6 +46,26 @@ Dominant scopes are `nix` and `deps`, followed by package names (`clipcat`, `car
 
 Check recent style with `git log -10 --format='%s%n%b'` when in doubt.
 
+## Automated package updates (`nix-update`)
+
+Use the shared wrapper (`update-nix-packages`, available in the dev shell / direnv; also exposed as `nix run .#update-nix-packages -- ...`) instead of `nix-update --commit`. `nix-update --commit` generates nixpkgs-style messages (`attr: old -> new`), which do not match this repository's Conventional Commits rules.
+
+- Scope is limited to packages listed in [`devshell/package-groups.nix`](../devshell/package-groups.nix).
+
+- Update one package per commit.
+
+- Use this commit format for version bumps:
+
+  ```text
+  feat(<attr>): update <old> -> <new>
+  ```
+
+- Skip unstable versions (`-unstable`); handle them manually.
+
+- The wrapper always enables `nix-update --format`; pass `--build` when you want to build during the update.
+
+- For automated PRs, use the same wrapper. When a PR contains exactly one update commit, use that commit subject as the PR title so squash-merge keeps the final message unchanged.
+
 ## Examples
 
 ```text
