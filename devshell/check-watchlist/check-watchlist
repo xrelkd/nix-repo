@@ -3,7 +3,7 @@
 set -euo pipefail
 
 usage() {
-  cat <<'USAGE'
+    cat <<'USAGE'
 Usage: check-watchlist [--mode dry-run|build-missing] [--file watchlist/package-list.nix] [--system SYSTEM] [--flake FLAKE]
 
 Modes:
@@ -23,94 +23,94 @@ mode="build-missing"
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root_default="$(cd -- "${script_dir}/.." && pwd)"
 if [ ! -f "${repo_root_default}/flake.nix" ]; then
-  repo_root_default="$(cd -- "${script_dir}/../.." && pwd)"
+    repo_root_default="$(cd -- "${script_dir}/../.." && pwd)"
 fi
 if [ ! -f "${repo_root_default}/flake.nix" ]; then
-  if git_root="$(git rev-parse --show-toplevel 2>/dev/null)"; then
-    repo_root_default="$git_root"
-  else
-    repo_root_default="$PWD"
-  fi
+    if git_root="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+        repo_root_default="$git_root"
+    else
+        repo_root_default="$PWD"
+    fi
 fi
 packages_file="${repo_root_default}/watchlist/package-list.nix"
 system=""
 flake_ref=""
 
 while [ $# -gt 0 ]; do
-  case "$1" in
-    --mode)
-      mode="${2:-}"
-      shift 2
-      ;;
-    --file)
-      packages_file="${2:-}"
-      shift 2
-      ;;
-    --system)
-      system="${2:-}"
-      shift 2
-      ;;
-    --flake)
-      flake_ref="${2:-}"
-      shift 2
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    *)
-      echo "Unknown argument: $1" >&2
-      usage >&2
-      exit 2
-      ;;
-  esac
+    case "$1" in
+        --mode)
+            mode="${2:-}"
+            shift 2
+            ;;
+        --file)
+            packages_file="${2:-}"
+            shift 2
+            ;;
+        --system)
+            system="${2:-}"
+            shift 2
+            ;;
+        --flake)
+            flake_ref="${2:-}"
+            shift 2
+            ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown argument: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
 done
 
 case "$mode" in
-  dry-run|build-missing) ;;
-  *)
-    echo "Invalid mode: $mode" >&2
-    exit 2
-    ;;
+    dry-run | build-missing) ;;
+    *)
+        echo "Invalid mode: $mode" >&2
+        exit 2
+        ;;
 esac
 
 if [ ! -f "$packages_file" ]; then
-  echo "Packages file not found: $packages_file" >&2
-  exit 2
+    echo "Packages file not found: $packages_file" >&2
+    exit 2
 fi
 
 if [ -z "$system" ]; then
-  system="$(nix eval --impure --raw --expr 'builtins.currentSystem')"
+    system="$(nix eval --impure --raw --expr 'builtins.currentSystem')"
 fi
 
 repo_root="$repo_root_default"
 if [ -z "$flake_ref" ]; then
-  flake_ref="path:${repo_root}"
+    flake_ref="path:${repo_root}"
 fi
 
 nixpkgs_path="$(nix eval --raw --impure --expr "(builtins.getFlake \"${flake_ref}\").inputs.nixpkgs.outPath")"
 nixpkgs_stable_path=""
 if nix eval --raw --impure --expr "(builtins.getFlake \"${flake_ref}\").inputs ? nixpkgs-stable" 2>/dev/null | grep -qx true; then
-  nixpkgs_stable_path="$(nix eval --raw --impure --expr "(builtins.getFlake \"${flake_ref}\").inputs.nixpkgs-stable.outPath")"
+    nixpkgs_stable_path="$(nix eval --raw --impure --expr "(builtins.getFlake \"${flake_ref}\").inputs.nixpkgs-stable.outPath")"
 fi
 
 read_entries() {
-  local file="$1"
-  case "$file" in
-    *.nix)
-      nix eval --json -f "$file" | jq -r '.[] | "\(.input)\t\(.name)"'
-      ;;
-    *.json)
-      jq -r '.[] | "\(.input)\t\(.name)"' "$file"
-      ;;
-    *)
-      if jq -e . "$file" >/dev/null 2>&1; then
-        jq -r '.[] | "\(.input)\t\(.name)"' "$file"
-      else
-        nix eval --json -f "$file" | jq -r '.[] | "\(.input)\t\(.name)"'
-      fi
-      ;;
-  esac
+    local file="$1"
+    case "$file" in
+        *.nix)
+            nix eval --json -f "$file" | jq -r '.[] | "\(.input)\t\(.name)"'
+            ;;
+        *.json)
+            jq -r '.[] | "\(.input)\t\(.name)"' "$file"
+            ;;
+        *)
+            if jq -e . "$file" >/dev/null 2>&1; then
+                jq -r '.[] | "\(.input)\t\(.name)"' "$file"
+            else
+                nix eval --json -f "$file" | jq -r '.[] | "\(.input)\t\(.name)"'
+            fi
+            ;;
+    esac
 }
 
 mapfile -t entries < <(read_entries "$packages_file")
@@ -120,7 +120,7 @@ echo "==> Mode: $mode"
 echo "==> System: $system"
 echo "==> nixpkgs: $nixpkgs_path"
 if [ -n "$nixpkgs_stable_path" ]; then
-  echo "==> nixpkgs-stable: $nixpkgs_stable_path"
+    echo "==> nixpkgs-stable: $nixpkgs_stable_path"
 fi
 echo
 
@@ -128,7 +128,7 @@ tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 
 results_tsv="$tmpdir/results.tsv"
-: > "$results_tsv"
+: >"$results_tsv"
 
 cached=0
 cache_miss=0
@@ -138,22 +138,26 @@ eval_failed=0
 missing=0
 
 nix_expr_for() {
-  local input="$1" name="$2"
-  case "$input" in
-    nixpkgs)
-      cat <<EOF
-let pkgs = import ${nixpkgs_path} { system = "${system}"; config.allowUnfree = true; };
-in builtins.getAttr "${name}" pkgs
+    local input="$1" name="$2"
+    case "$input" in
+        nixpkgs)
+            cat <<EOF
+let
+  pkgs = import ${nixpkgs_path} { system = "${system}"; config.allowUnfree = true; };
+  resolve = root: path: root.lib.getAttrFromPath (root.lib.splitString "." path) root;
+in resolve pkgs "${name}"
 EOF
-      ;;
-    nixpkgs-stable)
-      cat <<EOF
-let pkgs = import ${nixpkgs_stable_path} { system = "${system}"; config.allowUnfree = true; };
-in builtins.getAttr "${name}" pkgs
+            ;;
+        nixpkgs-stable)
+            cat <<EOF
+let
+  pkgs = import ${nixpkgs_stable_path} { system = "${system}"; config.allowUnfree = true; };
+  resolve = root: path: root.lib.getAttrFromPath (root.lib.splitString "." path) root;
+in resolve pkgs "${name}"
 EOF
-      ;;
-    *)
-      cat <<EOF
+            ;;
+        *)
+            cat <<EOF
 let
   flake = builtins.getFlake "${flake_ref}";
   input = flake.inputs."${input}";
@@ -161,161 +165,168 @@ let
     if input ? packages && builtins.hasAttr "${system}" input.packages then input.packages."${system}"
     else if input ? legacyPackages && builtins.hasAttr "${system}" input.legacyPackages then input.legacyPackages."${system}"
     else throw "input '${input}' has no packages/legacyPackages for ${system}";
-in builtins.getAttr "${name}" source
+  lib = (import ${nixpkgs_path} { }).lib;
+  resolve = root: path: lib.getAttrFromPath (lib.splitString "." path) root;
+in resolve source "${name}"
 EOF
-      ;;
-  esac
+            ;;
+    esac
 }
 
 dry_run_one() {
-  local input="$1" name="$2" expr out status
-  expr="$(nix_expr_for "$input" "$name")"
-  set +e
-  out="$(nix build --no-link --dry-run --impure --expr "$expr" 2>&1)"
-  status=$?
-  set -e
-  printf '%s\n' "$out" > "$tmpdir/${input}__${name}.dryrun.log"
-  if [ $status -ne 0 ]; then
-    echo "EVAL_FAILED"
-    return 0
-  fi
-  if printf '%s\n' "$out" | grep -q 'will be built:'; then
-    echo "CACHE_MISS"
-  else
-    echo "CACHED"
-  fi
+    local input="$1" name="$2" expr out status
+    expr="$(nix_expr_for "$input" "$name")"
+    set +e
+    out="$(nix build --no-link --dry-run --impure --expr "$expr" 2>&1)"
+    status=$?
+    set -e
+    printf '%s\n' "$out" >"$tmpdir/${input}__${name}.dryrun.log"
+    if [ $status -ne 0 ]; then
+        echo "EVAL_FAILED"
+        return 0
+    fi
+    if printf '%s\n' "$out" | grep -q 'will be built:'; then
+        echo "CACHE_MISS"
+    else
+        echo "CACHED"
+    fi
 }
 
 log_result() {
-  local input="$1" name="$2" result="$3" note="$4"
-  printf '%s\t%s\t%s\t%s\n' "$input" "$name" "$result" "$note" >> "$results_tsv"
-  case "$result" in
-    CACHED) cached=$((cached + 1)) ;;
-    CACHE_MISS) cache_miss=$((cache_miss + 1)) ;;
-    BUILT_OK) built_ok=$((built_ok + 1)) ;;
-    BUILD_FAILED) build_failed=$((build_failed + 1)) ;;
-    EVAL_FAILED) eval_failed=$((eval_failed + 1)) ;;
-    MISSING) missing=$((missing + 1)) ;;
-  esac
+    local input="$1" name="$2" result="$3" note="$4"
+    printf '%s\t%s\t%s\t%s\n' "$input" "$name" "$result" "$note" >>"$results_tsv"
+    case "$result" in
+        CACHED) cached=$((cached + 1)) ;;
+        CACHE_MISS) cache_miss=$((cache_miss + 1)) ;;
+        BUILT_OK) built_ok=$((built_ok + 1)) ;;
+        BUILD_FAILED) build_failed=$((build_failed + 1)) ;;
+        EVAL_FAILED) eval_failed=$((eval_failed + 1)) ;;
+        MISSING) missing=$((missing + 1)) ;;
+    esac
 }
 
 declare -a miss_entries=()
 
 echo "==> Phase 1: evaluate / dry-run"
 for entry in "${entries[@]}"; do
-  input="${entry%%$'\t'*}"
-  name="${entry#*$'\t'}"
+    input="${entry%%$'\t'*}"
+    name="${entry#*$'\t'}"
 
-  printf '[%-20s] %s / %s\n' "CHECK" "$input" "$name"
+    printf '[%-20s] %s / %s\n' "CHECK" "$input" "$name"
 
-  dr="$(dry_run_one "$input" "$name")"
-  case "$dr" in
-    CACHED)
-      printf '[%-20s] %s / %s\n' "CACHED" "$input" "$name"
-      log_result "$input" "$name" "CACHED" "available from binary cache"
-      ;;
-    CACHE_MISS)
-      printf '[%-20s] %s / %s\n' "CACHE_MISS" "$input" "$name"
-      miss_entries+=("$entry")
-      ;;
-    EVAL_FAILED)
-      printf '[%-20s] %s / %s\n' "EVAL_FAILED" "$input" "$name"
-      printf '::error title=Eval failed (%s/%s)::Package eval/dry-run failed: %s/%s\n' "$input" "$name" "$input" "$name" >&2 || true
-      echo "----- eval log tail: ${input}/${name} -----"
-      tail -120 "$tmpdir/${input}__${name}.dryrun.log" || true
-      echo "----- end eval log: ${input}/${name} -----"
-      log_result "$input" "$name" "EVAL_FAILED" "nix eval/dry-run failed"
-      ;;
-  esac
+    dr="$(dry_run_one "$input" "$name")"
+    case "$dr" in
+        CACHED)
+            printf '[%-20s] %s / %s\n' "CACHED" "$input" "$name"
+            log_result "$input" "$name" "CACHED" "available from binary cache"
+            ;;
+        CACHE_MISS)
+            printf '[%-20s] %s / %s\n' "CACHE_MISS" "$input" "$name"
+            miss_entries+=("$entry")
+            ;;
+        EVAL_FAILED)
+            printf '[%-20s] %s / %s\n' "EVAL_FAILED" "$input" "$name"
+            printf '::error title=Eval failed (%s/%s)::Package eval/dry-run failed: %s/%s\n' "$input" "$name" "$input" "$name" >&2 || true
+            echo "----- eval log tail: ${input}/${name} -----"
+            tail -120 "$tmpdir/${input}__${name}.dryrun.log" || true
+            echo "----- end eval log: ${input}/${name} -----"
+            log_result "$input" "$name" "EVAL_FAILED" "nix eval/dry-run failed"
+            ;;
+    esac
 done
 
 if [ "$mode" = "build-missing" ] && [ ${#miss_entries[@]} -gt 0 ]; then
-  echo
-  echo "==> Phase 2: batch build ${#miss_entries[@]} cache-miss package(s) (Nix decides fetch/build)"
-  batch_expr="$tmpdir/batch-build.nix"
-  {
-    echo "let"
-    echo "  flake = builtins.getFlake \"${flake_ref}\";"
-    echo "  nixpkgsPath = ${nixpkgs_path};"
-    if [ -n "$nixpkgs_stable_path" ]; then
-      echo "  nixpkgsStablePath = ${nixpkgs_stable_path};"
+    echo
+    echo "==> Phase 2: batch build ${#miss_entries[@]} cache-miss package(s) (Nix decides fetch/build)"
+    batch_expr="$tmpdir/batch-build.nix"
+    {
+        echo "let"
+        echo "  flake = builtins.getFlake \"${flake_ref}\";"
+        echo "  nixpkgsPath = ${nixpkgs_path};"
+        if [ -n "$nixpkgs_stable_path" ]; then
+            echo "  nixpkgsStablePath = ${nixpkgs_stable_path};"
+        fi
+        echo "  system = \"${system}\";"
+        echo "  pkgs = import nixpkgsPath { inherit system; config.allowUnfree = true; };"
+        if [ -n "$nixpkgs_stable_path" ]; then
+            echo "  pkgsStable = import nixpkgsStablePath { inherit system; config.allowUnfree = true; };"
+        fi
+        echo "  lib = pkgs.lib;"
+        echo '  resolveAttrPath = root: path: lib.getAttrFromPath (lib.splitString "." path) root;'
+        echo "  resolve = input: name:"
+        echo '    if input == "nixpkgs" then resolveAttrPath pkgs name'
+        if [ -n "$nixpkgs_stable_path" ]; then
+            echo '    else if input == "nixpkgs-stable" then resolveAttrPath pkgsStable name'
+        fi
+        echo "    else"
+        # shellcheck disable=SC2016
+        echo '      let src = flake.inputs.${input};'
+        echo "          source ="
+        # shellcheck disable=SC2016
+        echo '            if src ? packages && builtins.hasAttr system src.packages then src.packages.${system}'
+        # shellcheck disable=SC2016
+        echo '            else if src ? legacyPackages && builtins.hasAttr system src.legacyPackages then src.legacyPackages.${system}'
+        echo "            else throw \"input '\${input}' has no packages/legacyPackages for \${system}\";"
+        echo "      in resolveAttrPath source name;"
+        echo 'in pkgs.linkFarm "watchlist-batch-build" ['
+        i=0
+        for entry in "${miss_entries[@]}"; do
+            input="${entry%%$'\t'*}"
+            name="${entry#*$'\t'}"
+            # escape double quotes/backslashes for nix string
+            safe_name=${name//\\/\\\\}
+            safe_name=${safe_name//\"/\\\"}
+            safe_input=${input//\\/\\\\}
+            safe_input=${safe_input//\"/\\\"}
+            printf '  { name = "%s-%s-%s"; path = resolve "%s" "%s"; }\n' "$i" "$safe_input" "$safe_name" "$safe_input" "$safe_name"
+            i=$((i + 1))
+        done
+        echo "]"
+    } >"$batch_expr"
+
+    set +e
+    nix build --no-link --keep-going --print-build-logs --impure --file "$batch_expr" 2>&1 | tee "$tmpdir/batch-build.log"
+    batch_status=${PIPESTATUS[0]}
+    set -e
+
+    if [ "$batch_status" -eq 0 ]; then
+        echo "==> Batch build finished successfully."
+    else
+        echo "==> Batch build finished with failures (exit $batch_status); collecting per-package results..."
     fi
-    echo "  system = \"${system}\";"
-    echo "  pkgs = import nixpkgsPath { inherit system; config.allowUnfree = true; };"
-    if [ -n "$nixpkgs_stable_path" ]; then
-      echo "  pkgsStable = import nixpkgsStablePath { inherit system; config.allowUnfree = true; };"
-    fi
-    echo "  resolve = input: name:"
-    echo "    if input == \"nixpkgs\" then builtins.getAttr name pkgs"
-    if [ -n "$nixpkgs_stable_path" ]; then
-      echo "    else if input == \"nixpkgs-stable\" then builtins.getAttr name pkgsStable"
-    fi
-    echo "    else"
-    echo "      let src = flake.inputs.\${input};"
-    echo "          source ="
-    echo "            if src ? packages && builtins.hasAttr system src.packages then src.packages.\${system}"
-    echo "            else if src ? legacyPackages && builtins.hasAttr system src.legacyPackages then src.legacyPackages.\${system}"
-    echo "            else throw \"input '\${input}' has no packages/legacyPackages for \${system}\";"
-    echo "      in builtins.getAttr name source;"
-    echo "in pkgs.linkFarm \"watchlist-batch-build\" ["
-    i=0
+
+    echo
+    echo "==> Phase 3: classify batch results"
     for entry in "${miss_entries[@]}"; do
-      input="${entry%%$'\t'*}"
-      name="${entry#*$'\t'}"
-      # escape double quotes/backslashes for nix string
-      safe_name=${name//\\/\\\\}
-      safe_name=${safe_name//\"/\\\"}
-      safe_input=${input//\\/\\\\}
-      safe_input=${safe_input//\"/\\\"}
-      printf '  { name = "%s-%s-%s"; path = resolve "%s" "%s"; }\n' "$i" "$safe_input" "$safe_name" "$safe_input" "$safe_name"
-      i=$((i + 1))
+        input="${entry%%$'\t'*}"
+        name="${entry#*$'\t'}"
+        dr="$(dry_run_one "$input" "$name")"
+        case "$dr" in
+            CACHED)
+                printf '[%-20s] %s / %s\n' "BUILT_OK" "$input" "$name"
+                log_result "$input" "$name" "BUILT_OK" "cache miss, but build/fetch succeeded"
+                ;;
+            EVAL_FAILED)
+                printf '[%-20s] %s / %s\n' "EVAL_FAILED" "$input" "$name"
+                log_result "$input" "$name" "EVAL_FAILED" "nix eval/dry-run failed after batch build"
+                ;;
+            CACHE_MISS)
+                printf '[%-20s] %s / %s\n' "BUILD_FAILED" "$input" "$name"
+                printf '::error title=Build failed (%s/%s)::Package build failed: %s/%s\n' "$input" "$name" "$input" "$name" >&2 || true
+                echo "----- dry-run log tail after batch build: ${input}/${name} -----"
+                tail -120 "$tmpdir/${input}__${name}.dryrun.log" || true
+                echo "----- end log: ${input}/${name} -----"
+                log_result "$input" "$name" "BUILD_FAILED" "cache miss and build failed (see batch log)"
+                ;;
+        esac
     done
-    echo "]"
-  } > "$batch_expr"
-
-  set +e
-  nix build --no-link --keep-going --print-build-logs --impure --file "$batch_expr" 2>&1 | tee "$tmpdir/batch-build.log"
-  batch_status=${PIPESTATUS[0]}
-  set -e
-
-  if [ "$batch_status" -eq 0 ]; then
-    echo "==> Batch build finished successfully."
-  else
-    echo "==> Batch build finished with failures (exit $batch_status); collecting per-package results..."
-  fi
-
-  echo
-  echo "==> Phase 3: classify batch results"
-  for entry in "${miss_entries[@]}"; do
-    input="${entry%%$'\t'*}"
-    name="${entry#*$'\t'}"
-    dr="$(dry_run_one "$input" "$name")"
-    case "$dr" in
-      CACHED)
-        printf '[%-20s] %s / %s\n' "BUILT_OK" "$input" "$name"
-        log_result "$input" "$name" "BUILT_OK" "cache miss, but build/fetch succeeded"
-        ;;
-      EVAL_FAILED)
-        printf '[%-20s] %s / %s\n' "EVAL_FAILED" "$input" "$name"
-        log_result "$input" "$name" "EVAL_FAILED" "nix eval/dry-run failed after batch build"
-        ;;
-      CACHE_MISS)
-        printf '[%-20s] %s / %s\n' "BUILD_FAILED" "$input" "$name"
-        printf '::error title=Build failed (%s/%s)::Package build failed: %s/%s\n' "$input" "$name" "$input" "$name" >&2 || true
-        echo "----- dry-run log tail after batch build: ${input}/${name} -----"
-        tail -120 "$tmpdir/${input}__${name}.dryrun.log" || true
-        echo "----- end log: ${input}/${name} -----"
-        log_result "$input" "$name" "BUILD_FAILED" "cache miss and build failed (see batch log)"
-        ;;
-    esac
-  done
 elif [ "$mode" = "dry-run" ] && [ ${#miss_entries[@]} -gt 0 ]; then
-  for entry in "${miss_entries[@]}"; do
-    input="${entry%%$'\t'*}"
-    name="${entry#*$'\t'}"
-    printf '::warning title=Cache miss (%s/%s)::Cache miss: %s/%s\n' "$input" "$name" "$input" "$name" >&2 || true
-    log_result "$input" "$name" "CACHE_MISS" "would be built (cache miss)"
-  done
+    for entry in "${miss_entries[@]}"; do
+        input="${entry%%$'\t'*}"
+        name="${entry#*$'\t'}"
+        printf '::warning title=Cache miss (%s/%s)::Cache miss: %s/%s\n' "$input" "$name" "$input" "$name" >&2 || true
+        log_result "$input" "$name" "CACHE_MISS" "would be built (cache miss)"
+    done
 fi
 
 echo
@@ -348,52 +359,52 @@ awk -F'\t' '
 ' "$results_tsv" | sort -n | cut -f2- || true
 
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-  {
-    echo "## Upstream cache/build check"
-    echo
-    echo "- Mode: \`$mode\`"
-    echo "- System: \`$system\`"
-    echo "- Packages: ${#entries[@]}"
-    echo
-    echo "| Status | Count |"
-    echo "|---|---:|"
-    echo "| cached | $cached |"
-    echo "| cache_miss | $cache_miss |"
-    echo "| built_ok | $built_ok |"
-    echo "| build_failed | $build_failed |"
-    echo "| eval_failed | $eval_failed |"
-    echo "| missing | $missing |"
-    echo
-    echo "### Build failures (priority)"
-    echo
-    echo "| Input | Package | Status | Note |"
-    echo "|---|---|---|---|"
-    awk -F'\t' '$3 == "BUILD_FAILED" { printf "| %s | %s | ❌ %s | %s |\n", $1, $2, $3, $4 }' "$results_tsv"
-    echo
-    echo "### Built after cache miss (compiled in this run)"
-    echo
-    echo "| Input | Package | Status | Note |"
-    echo "|---|---|---|---|"
-    awk -F'\t' '$3 == "BUILT_OK" { printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4 }' "$results_tsv"
-    echo
-    echo "### Other non-cached / attention"
-    echo
-    echo "| Input | Package | Status | Note |"
-    echo "|---|---|---|---|"
-    awk -F'\t' '$3 != "CACHED" && $3 != "BUILT_OK" && $3 != "BUILD_FAILED" { printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4 }' "$results_tsv"
-  } >> "$GITHUB_STEP_SUMMARY"
+    {
+        echo "## Upstream cache/build check"
+        echo
+        echo "- Mode: \`$mode\`"
+        echo "- System: \`$system\`"
+        echo "- Packages: ${#entries[@]}"
+        echo
+        echo "| Status | Count |"
+        echo "|---|---:|"
+        echo "| cached | $cached |"
+        echo "| cache_miss | $cache_miss |"
+        echo "| built_ok | $built_ok |"
+        echo "| build_failed | $build_failed |"
+        echo "| eval_failed | $eval_failed |"
+        echo "| missing | $missing |"
+        echo
+        echo "### Build failures (priority)"
+        echo
+        echo "| Input | Package | Status | Note |"
+        echo "|---|---|---|---|"
+        awk -F'\t' '$3 == "BUILD_FAILED" { printf "| %s | %s | ❌ %s | %s |\n", $1, $2, $3, $4 }' "$results_tsv"
+        echo
+        echo "### Built after cache miss (compiled in this run)"
+        echo
+        echo "| Input | Package | Status | Note |"
+        echo "|---|---|---|---|"
+        awk -F'\t' '$3 == "BUILT_OK" { printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4 }' "$results_tsv"
+        echo
+        echo "### Other non-cached / attention"
+        echo
+        echo "| Input | Package | Status | Note |"
+        echo "|---|---|---|---|"
+        awk -F'\t' '$3 != "CACHED" && $3 != "BUILT_OK" && $3 != "BUILD_FAILED" { printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4 }' "$results_tsv"
+    } >>"$GITHUB_STEP_SUMMARY"
 fi
 
 if [ "$mode" = "dry-run" ] && { [ "$cache_miss" -gt 0 ] || [ "$build_failed" -gt 0 ] || [ "$eval_failed" -gt 0 ]; }; then
-  echo
-  echo "Check failed: cache misses/failures detected in dry-run mode." >&2
-  exit 1
+    echo
+    echo "Check failed: cache misses/failures detected in dry-run mode." >&2
+    exit 1
 fi
 
 if [ "$build_failed" -gt 0 ] || [ "$eval_failed" -gt 0 ]; then
-  echo
-  echo "Check failed." >&2
-  exit 1
+    echo
+    echo "Check failed." >&2
+    exit 1
 fi
 
 echo "Check passed."
