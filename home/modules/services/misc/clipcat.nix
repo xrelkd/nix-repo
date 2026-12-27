@@ -29,11 +29,11 @@ in
       systemd.user.services."clipcat" = {
         Unit = {
           Description = "Clipcat Daemon";
+          After = [ "graphical-session.target" ];
           PartOf = "graphical-session.target";
         };
         Service = {
           Type = "simple";
-          ExecStartPre = "${pkgs.coreutils}/bin/rm -rf %t/clipcat/grpc.sock";
           ExecStart = "${cfg.package}/bin/clipcatd --no-daemon --replace";
           Restart = "on-failure";
         };
