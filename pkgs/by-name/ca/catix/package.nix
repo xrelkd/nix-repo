@@ -9,16 +9,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "catix";
-  version = "0.1.8";
+  version = "0.1.9";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
     repo = "catix";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-tsp19Q2aqpylDeSo0BdzgrpPtPaQa4vNlwbB8Suslig=";
+    hash = "sha256-ck9btrdlXLmsG6rNO2ja3wh0AKrO/UFcJtuXDbjl/VQ=";
   };
 
-  cargoHash = "sha256-eyC1up/Si6gNLb4JKb2w0ytlWYo26nUS4erPnatuE7I=";
+  cargoHash = "sha256-tsp19Q2aqpylDeSo0BdzgrpPtPaQa4vNlwbB8Suslig=";
 
   nativeBuildInputs = [
     installShellFiles
