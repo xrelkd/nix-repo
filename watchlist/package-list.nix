@@ -16,10 +16,6 @@
     input = "llm-agents";
     name = "opencode";
   }
-  {
-    input = "llm-agents";
-    name = "opencode2";
-  }
 
   # nixpkgs
   {
@@ -185,10 +181,6 @@
   {
     input = "nixpkgs";
     name = "cargo-show-asm";
-  }
-  {
-    input = "nixpkgs";
-    name = "cargo-sweep";
   }
   {
     input = "nixpkgs";
@@ -596,6 +588,10 @@
   }
   {
     input = "nixpkgs";
+    name = "haskellPackages.pandoc-cli";
+  }
+  {
+    input = "nixpkgs";
     name = "hclfmt";
   }
   {
@@ -801,6 +797,10 @@
   {
     input = "nixpkgs";
     name = "libressl";
+  }
+  {
+    input = "nixpkgs";
+    name = "libsForQt5.qt5ct";
   }
   {
     input = "nixpkgs";
@@ -1197,6 +1197,18 @@
   {
     input = "nixpkgs";
     name = "qpdf";
+  }
+  {
+    input = "nixpkgs";
+    name = "qt6.qtbase";
+  }
+  {
+    input = "nixpkgs";
+    name = "qt6.qtwayland";
+  }
+  {
+    input = "nixpkgs";
+    name = "qt6Packages.qtstyleplugin-kvantum";
   }
   {
     input = "nixpkgs";
