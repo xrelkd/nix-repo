@@ -50,7 +50,7 @@ Check recent style with `git log -10 --format='%s%n%b'` when in doubt.
 
 Use the shared wrapper (`update-nix-packages`, available in the dev shell / direnv; also exposed as `nix run .#update-nix-packages -- ...`) instead of `nix-update --commit`. `nix-update --commit` generates nixpkgs-style messages (`attr: old -> new`), which do not match this repository's Conventional Commits rules.
 
-- Scope is limited to packages listed in [`devshell/package-groups.nix`](../devshell/package-groups.nix).
+- Scope is limited to the explicit allowlist in [`devshell/auto-update-packages.nix`](../devshell/auto-update-packages.nix) (kept separate from `package-groups.nix`; mainly xrelkd-maintained packages).
 
 - Update one package per commit.
 
