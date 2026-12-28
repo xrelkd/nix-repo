@@ -12,7 +12,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     owner = "ionic-team";
     repo = "ionicons";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-UooZ+rnq7mxCzYQby2y7cOe/Clk8ir5ETOH3N2cPg8s=";
+    hash = "sha256-/O8b+V+EpgyZ8R1dLOY1uEFfJTxHE8kjOSErOeKbtVs=";
   };
 
   dontBuild = true;
