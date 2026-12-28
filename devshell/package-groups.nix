@@ -28,5 +28,7 @@
     "valo"
     "xenon"
     "firefox-hidpi"
+
+    "wdotool"
   ];
 }
