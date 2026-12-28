@@ -19,6 +19,19 @@
   writableTmpDirAsHomeHook,
 }:
 
+let
+  rpathLibs = lib.optionals stdenv.hostPlatform.isLinux [
+    libGL
+    libx11
+    libxcb
+    libxcursor
+    libxi
+    libxkbcommon
+    libxrandr
+    wayland
+  ];
+in
+
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "clipcat";
   version = "0.33.0";
@@ -48,17 +61,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
     writableTmpDirAsHomeHook
   ];
 
-  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
-    dbus
-    libGL
-    libx11
-    libxcb
-    libxcursor
-    libxi
-    libxkbcommon
-    libxrandr
-    wayland
-  ];
+  buildInputs =
+    rpathLibs
+    ++ lib.optionals stdenv.hostPlatform.isLinux [
+      dbus
+    ];
 
   postInstall =
     lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) ''
@@ -95,18 +102,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     done
 
     wrapProgram "$out/bin/clipcat-gui" \
-      --prefix LD_LIBRARY_PATH : "${
-        lib.makeLibraryPath [
-          libGL
-          libx11
-          libxcb
-          libxcursor
-          libxi
-          libxkbcommon
-          libxrandr
-          wayland
-        ]
-      }"
+      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath rpathLibs}"
   '';
 
   meta = {
