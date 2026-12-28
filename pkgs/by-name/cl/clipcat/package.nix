@@ -64,9 +64,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) ''
       for cmd in clipcatd clipcatctl clipcat-menu clipcat-notify clipcat-gui; do
         installShellCompletion --cmd $cmd \
-          --bash <($out/bin/$cmd completions bash) \
-          --fish <($out/bin/$cmd completions fish) \
-          --zsh  <($out/bin/$cmd completions zsh)
+          --bash    <($out/bin/$cmd completions bash) \
+          --fish    <($out/bin/$cmd completions fish) \
+          --zsh     <($out/bin/$cmd completions zsh) \
+          --nushell <($out/bin/$cmd completions nushell)
       done
     ''
     + lib.optionalString stdenv.hostPlatform.isLinux ''
