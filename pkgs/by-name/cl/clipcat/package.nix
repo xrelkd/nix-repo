@@ -71,12 +71,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
       done
     ''
     + lib.optionalString stdenv.hostPlatform.isLinux ''
-      if [ -f assets/desktop/clipcat-gui.desktop ]; then
-        install -Dm644 assets/desktop/clipcat-gui.desktop \
-          $out/share/applications/clipcat-gui.desktop
-        substituteInPlace $out/share/applications/clipcat-gui.desktop \
-          --replace-fail "Exec=clipcat-gui" "Exec=$out/bin/clipcat-gui"
-      fi
+      install -Dm644 assets/desktop/clipcat-gui.desktop $out/share/applications/clipcat-gui.desktop
 
       for size in 16 22 24 32 48 64 128 256 512; do
         icon="assets/icons/hicolor/''${size}x''${size}/apps/clipcat.png"
