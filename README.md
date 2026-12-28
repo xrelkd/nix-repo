@@ -116,7 +116,7 @@ Replace `clipcat`, `catix`, or `tunelo` with any attribute from [Packages](#pack
 
 | Output                              | Value                                                                                                                       |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `packages.<system>.<attr>`          | All 25 attributes listed in [Packages](#packages).                                                                          |
+| `packages.<system>.<attr>`          | All 26 attributes listed in [Packages](#packages).                                                                          |
 | `apps.<system>.<name>`              | `build-override-derivations`, `build-data-derivations`, `build-application-derivations`, `build-all-derivations`.           |
 | `overlays.default`                  | Adds the package set to nixpkgs.                                                                                            |
 | `nixosModules.slock`                | Installs the customized `slock` and its setuid wrapper.                                                                     |
@@ -164,6 +164,7 @@ The Home Manager modules are exported as `homeModules`, not `homeManagerModules`
 | `tunka`                        |  Tunnel manager.                                              |
 | `valo`                         |  Controls backlights and other hardware lights on GNU/Linux.  |
 | `wallpapers-fedora-28-zen`     |  Fedora 28 Zen wallpaper.                                     |
+| `wdotool`                      |  xdotool-compatible input automation for Wayland.             |
 | `wqy-microhei`                 |  Mainly Chinese Unicode font.                                 |
 | `xenon`                        |  Tool from `xrelkd/xenon`.                                    |
 
@@ -184,8 +185,8 @@ $ nix run .#build-all-derivations
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `build-override-derivations`    | `mpv`, `slock`                                                                                                                                                                                |
 | `build-data-derivations`        | `wallpapers-fedora-28-zen`, `fcitx5-themes-material-color`, `fcitx5-themes-nord`, `fcitx5-themes-thep0y`, `cns11643-fonts`, `cwtex-q-fonts`, `ionicons`, `lxgw-neoxihei-code`, `wqy-microhei` |
-| `build-application-derivations` | `agentbox`, `axon`, `caracal`, `catix`, `clipcat`, `ocelot`, `tunelo`, `tunka`, `valo`, `xenon`, `firefox-hidpi`                                                                              |
-| `build-all-derivations`         | All three groups above (22 packages)                                                                                                                                                          |
+| `build-application-derivations` | `agentbox`, `axon`, `caracal`, `catix`, `clipcat`, `ocelot`, `tunelo`, `tunka`, `valo`, `wdotool`, `xenon`, `firefox-hidpi`                                                                     |
+| `build-all-derivations`         | All three groups above (23 packages)                                                                                                                                                          |
 
 `axdot`, `choose-gui`, and `im-select` are available as flake packages but are not part of any build group.
 
