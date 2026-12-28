@@ -16,7 +16,6 @@
   libxkbcommon,
   libxrandr,
   wayland,
-  writableTmpDirAsHomeHook,
 }:
 
 let
@@ -54,11 +53,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     makeBinaryWrapper
-  ]
-  ++ lib.optionals stdenv.hostPlatform.isDarwin [
-    # fix following error on darwin:
-    # objc/notify.h:1:9: fatal error: could not build module 'Cocoa'
-    writableTmpDirAsHomeHook
   ];
 
   buildInputs =
@@ -109,7 +103,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     description = "Clipboard Manager written in Rust Programming Language";
     homepage = "https://github.com/xrelkd/clipcat";
     license = lib.licenses.gpl3Only;
-    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+    platforms = lib.platforms.linux;
     maintainers = with lib.maintainers; [ xrelkd ];
     mainProgram = "clipcatd";
   };
