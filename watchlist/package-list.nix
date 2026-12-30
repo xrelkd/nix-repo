@@ -1100,10 +1100,6 @@
   }
   {
     input = "nixpkgs";
-    name = "pdf-oxide";
-  }
-  {
-    input = "nixpkgs";
     name = "perl";
   }
   {
