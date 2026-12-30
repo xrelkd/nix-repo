@@ -33,18 +33,19 @@ in
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "clipcat";
-  version = "0.33.0";
+  version = "0.33.0-unstable-2026-12-30";
 
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "xrelkd";
     repo = "clipcat";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-dZgpzRZTEs3Fuyule0qPRc6I5Khxn+cGT2dV+5OrNtI=";
+    rev = "0087ea9332f867eedb9e9b8877c17827cf6013eb";
+    # tag = "v${finalAttrs.version}";
+    hash = "sha256-9JOFVpYJzP8BSFfVfrfTkOLE4/oIBQ5QE4qpqQdmi38=";
   };
 
-  cargoHash = "sha256-CLLkQyxPMK7XxBPe16Q4FN3L5rsTrt164cfypgWHd8g=";
+  cargoHash = "sha256-Mxdffdnb7j0UoL/u0vl15KynLiKA2xRvwQo9cuaSiQw=";
 
   nativeBuildInputs = [
     pkg-config
@@ -63,7 +64,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   postInstall =
     lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) ''
-      for cmd in clipcatd clipcatctl clipcat-menu clipcat-notify clipcat-gui; do
+      for cmd in clipcatd clipcatctl clipcat-clip clipcat-menu clipcat-notify clipcat-gui; do
         installShellCompletion --cmd $cmd \
           --bash    <($out/bin/$cmd completions bash) \
           --fish    <($out/bin/$cmd completions fish) \
@@ -90,7 +91,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     '';
 
   postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
-    for program in clipcatd clipcat-notify; do
+    for program in clipcatd clipcat-clip clipcat-notify; do
       wrapProgram "$out/bin/$program" \
         --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ wayland ]}"
     done
