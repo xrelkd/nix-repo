@@ -11,16 +11,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "tunelo";
-  version = "0.2.0";
+  version = "0.3.0";
 
   src = fetchFromGitHub {
     owner = "xrelkd";
     repo = finalAttrs.pname;
     rev = "v${finalAttrs.version}";
-    hash = "sha256-KgBa2ySxSkyczbVgeWsxTwqT9PEaKzlRr/w4DmiT2/A=";
+    hash = "sha256-UbgTnlS7POteMrBNr4TdRCaKoP4cQbjw7MJPldMiQVY=";
   };
 
-  cargoHash = "sha256-+WbseB8AdLVCgUQb6crNgA+ui/SBp3ME49GXCLOrkIg=";
+  cargoHash = "sha256-vcWyPHiCAPhXr7SPq5FuNKg+4+TET6s23+WK+5KhxwU=";
 
   nativeBuildInputs = [
     installShellFiles
