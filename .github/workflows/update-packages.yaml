@@ -95,16 +95,27 @@ jobs:
             git log --reverse --pretty='- `%s`' origin/main..HEAD
           } > "$body_file"
 
-          if gh pr view update/packages --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh pr edit update/packages \
+
+          open_pr_number=$(
+            gh pr list \
+              --repo "$GITHUB_REPOSITORY" \
+              --head "update/packages" \
+              --base "main" \
+              --state "open" \
+              --json number \
+              --jq '.[0].number // empty'
+          )
+
+          if [ -n "$open_pr_number" ]; then
+            gh pr edit "$open_pr_number" \
               --repo "$GITHUB_REPOSITORY" \
               --title "$pr_title" \
               --body-file "$body_file"
           else
             gh pr create \
               --repo "$GITHUB_REPOSITORY" \
-              --base main \
-              --head update/packages \
+              --base "main" \
+              --head "update/packages" \
               --title "$pr_title" \
               --body-file "$body_file"
           fi
