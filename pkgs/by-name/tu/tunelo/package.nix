@@ -4,6 +4,8 @@
   rustPlatform,
   fetchFromGitHub,
   installShellFiles,
+  ffmpeg,
+  curl,
   darwin,
 }:
 
@@ -20,25 +22,34 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-ov37aHaInYNVCB2kTl3vRf6KhrGcLMrb92ev/UZs/P4=";
 
-  nativeBuildInputs = [ installShellFiles ];
+  nativeBuildInputs = [
+    installShellFiles
+    ffmpeg
+    curl
+  ];
 
   buildInputs = lib.optionals stdenv.hostPlatform.isDarwin [
     darwin.apple_sdk.frameworks.Security
   ];
 
   postInstall = ''
-    installShellCompletion --cmd tunelo \
-      --bash <($out/bin/tunelo completions bash) \
-      --fish <($out/bin/tunelo completions fish) \
-      --zsh  <($out/bin/tunelo completions zsh)
+    for cmd in tunelo-server tunelo-checker; do
+      installShellCompletion --cmd $cmd \
+        --bash <($out/bin/$cmd completions bash) \
+        --fish <($out/bin/$cmd completions fish) \
+        --zsh  <($out/bin/$cmd completions zsh)
+    done
   '';
 
   meta = with lib; {
     description = "Proxy server that supports SOCKS4a, SOCKS5 and HTTP tunnel";
     homepage = "https://github.com/xrelkd/tunelo";
-    license = licenses.gpl3Only;
-    platforms = platforms.all;
+    license = with licenses; [
+      mit
+      asl20
+    ];
     maintainers = with maintainers; [ xrelkd ];
-    mainProgram = "tunelo";
+    mainProgram = "tunelo-server";
+    platforms = platforms.linux ++ platforms.darwin;
   };
 })
